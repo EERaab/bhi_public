@@ -1,0 +1,19 @@
+{
+ "final_clamp": true,
+ "n": 10,
+ "batch": 16,
+ "seed": 0,
+ "activation": {
+  "kind": "clamp"
+ },
+ "likelihood_activation": {
+  "kind": "none"
+ },
+ "zeta": 0.003,
+ "flux_sigma": null,
+ "term_weights": {
+  "cp": 1.0,
+  "lca": 1.0,
+  "flux": 1.0
+ }
+}

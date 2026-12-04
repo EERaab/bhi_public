@@ -1,0 +1,9 @@
+{
+ "activation": {
+  "kind": "none"
+ },
+ "final_clamp": true,
+ "n": 512,
+ "batch": 16,
+ "seed": 0
+}

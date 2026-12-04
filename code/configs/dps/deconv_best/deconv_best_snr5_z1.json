@@ -1,0 +1,26 @@
+{
+ "likelihood": "deconv",
+ "deconv": {
+  "kernel": [
+   "gaussian",
+   21,
+   4
+  ],
+  "obs_var": 0.0006
+ },
+ "final_clamp": true,
+ "n": 10,
+ "batch": 16,
+ "seed": 0,
+ "activation": {
+  "kind": "clamp"
+ },
+ "likelihood_activation": {
+  "kind": "none"
+ },
+ "zeta": 1,
+ "likelihood_step_max": [
+  1.0,
+  0.01
+ ]
+}

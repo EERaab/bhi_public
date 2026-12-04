@@ -1,0 +1,13 @@
+# Versions of the environment the notebooks were run in (Python 3.12.3). Training and sampling ran on a GPU cluster
+# in a separate environment, with torch and numpy only.
+torch==2.15.0
+numpy==2.5.4
+scipy==1.18.1
+matplotlib==3.11.2
+pandas==3.1.0
+scikit-learn==1.9.1
+torchmetrics==1.9.0
+torch-fidelity==0.4.0   # FID (torchmetrics)
+ehtim==1.3.2            # eht_data.py and summary 3.4
+jax==0.12.1             # deconvolution only (rwd)
+jaxlib==0.12.1

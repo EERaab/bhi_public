@@ -1,0 +1,48 @@
+Reproducibility of summary.ipynb and uts.ipynb
+==============================================
+Assumed given: the training images (.data/dataset/*.npz) and the trained weights
+(.data/runs/medium_unet_attn16_all/latest.pt, .data/runs/small_unet_attn16/latest.pt).
+
+Layout (paths relative to this folder; the notebooks find ../.data from code/):
+  code/                   all code, the two notebooks, configs/
+  .data/dataset/          training images (given)
+  .data/runs/<run>/       weights (given) and every sampler output (made by the scripts below)
+  .data/eht/              made by python eht_data.py (needs ehtim), which downloads to .data/eht/raw/:
+                          - EHT M87 2017 day 096 (lo + hi band uvfits), public release
+                            github.com/eventhorizontelescope/2019-D01-01 (uvfits/);
+                          - the PnP-DM synthetic Sgr A* observation and its ground truth (obs.uvfits, gt.fits),
+                            github.com/zihuiwu/PnP-DM-public (pnpdm/data/blackhole/).
+  .code/rwd/              the rwd package, maintained by Z.Z. (github.com/zgbkdlm/rwd; clone it to .code/), used
+                          unchanged for the deconvolution likelihood only (summary 4.1, uts 6.1; needs JAX)
+First run python data.py cache, and the make_grid.py command of 3.1 below (summary 3.1 and 3.2 read the grid configs). The SLURM scripts (*_arrhenius.sh) have placeholders <PROJECT>, <CODE_DIR>, <DATA_DIR>,
+<PYTHON>; the commands below can also be run with python directly.
+
+Reproduced by the notebooks themselves (weights + data + .data/eht)
+  uts.ipynb: every test (6.1 needs rwd).
+  summary.ipynb 1.1 (data transform), the clipping figure of 1.2, 2.1 (observations, simulated noise).
+
+Reproduced after generating sampler outputs (GPU; seeds are fixed in the configs)
+  1.2-1.4, 2.2   prior samples: sample.py <run>/latest.pt configs/prior/<plain|clip>.json, for both runs and both configs
+                 (the FID values are cached in .data/runs/fid_cache_summary.json, recomputed if absent)
+  3.1            grid: python make_grid.py --name eht2 --base configs/dps/best_stepmax1.json --zeta 1 0.1 0.01 0.001
+                 0.0001 --w_flux 1 0.1 --step_max none 1 1:0.01 --n 16  (reproduces the 30 configs used exactly),
+                 then dps.py for every config and every truth of configs/image_sets/grid_sgra.txt and, with --setup m87,
+                 grid_m87.txt (600 runs; dps_imageset_arrhenius.sh)
+  3.2            dps.py with the winning grid config: --real (M87), --paper_synthetic (Sgr A*)
+  3.3            dps.py configs/dps/recon_<m87|sgra>/... for every truth of configs/image_sets/recon_<m87|sgra>.txt
+                 (--setup m87 for M87)
+  3.4            dps.py configs/dps/modes_sgra.json --paper_synthetic
+  4.1            dps.py for each config in configs/dps/deconv_best and deconv_snr1, --paper_synthetic (needs rwd)
+  4.2            dps.py on small_unet_attn16 with configs/dps/best.json and best_stepmax1.json, --paper_synthetic
+
+Not exactly reproducible
+  - Retraining: train.py with the arguments stored in each checkpoint (ck["args"]; e.g. --size medium_unet
+    --attn_resolutions 16, 100k steps, batch 16, lr 2e-4, seed 0) gives a different network (GPU non-determinism),
+    so every prior-dependent number changes; hence the weights are given.
+  - Sampler outputs are seeded but run on GPU: expect agreement to floating-point level, not bitwise. Small differences
+    can move individual samples between t-SNE/K-means modes (3.4) and change the grid ranking where setups are close (3.1).
+  - Some stored outputs (prior samples, 4.2, the M87 runs of 3.1-3.3) were made with earlier versions of the code. The
+    later changes only removed unused options and added new ones whose defaults keep the old computation, so the
+    settings used compute the same thing; these outputs were not rerun with the code in this folder.
+  - The training images and the selection of image sets depend on the dataset's file order; the index lists used are
+    given in configs/image_sets/ (select_images.py regenerates them only for the same dataset).
