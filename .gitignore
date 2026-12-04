@@ -1,0 +1,9 @@
+# data, weights and sampler outputs; third-party code (see reproducibility_report.txt)
+.data/
+.code/
+# generated
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+slurm_logs/
+docs/
